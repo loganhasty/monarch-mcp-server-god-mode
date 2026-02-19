@@ -752,9 +752,12 @@ def create_transaction_category(
 
         async def _create_transaction_category():
             client = await get_monarch_client()
-            kwargs = {"name": name}
-            if group_id:
-                kwargs["group_id"] = group_id
+            if not group_id:
+                raise ValueError("group_id is required to create a transaction category")
+            kwargs = {
+                "group_id": group_id,
+                "transaction_category_name": name,
+            }
             if icon:
                 kwargs["icon"] = icon
             return await client.create_transaction_category(**kwargs)
@@ -871,14 +874,14 @@ def set_budget_amount(
         async def _set_budget_amount():
             client = await get_monarch_client()
             kwargs = {
-                "amount": amount,
+                "category_id": category_id,
             }
             if month:
                 # Convert YYYY-MM to start_date format expected by API
                 kwargs["start_date"] = f"{month}-01"
             if apply_to_future is not None:
                 kwargs["apply_to_future"] = apply_to_future
-            return await client.set_budget_amount(category_id, **kwargs)
+            return await client.set_budget_amount(amount, **kwargs)
 
         result = run_async(_set_budget_amount())
 
